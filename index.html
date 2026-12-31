@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1215">
+  <title>WAVE BENCH</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {"imports": {"three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/"}}
+  </script>
+</head>
+<body>
+  <canvas id="lab" aria-label="Interactive acoustic bench. Drag an emitter to move it. Tap to tune. Drag the background to orbit."></canvas>
+  <header>
+    <div class="identity">
+      <h1>
+        <svg viewBox="0 0 42 32" width="42" height="32" aria-hidden="true">
+          <path d="M2 14v4m5-9v14m5-20v26m5-19v12m5-8v4m5-11v18m5-23v28m5-20v12m4-8v4"/>
+        </svg>
+        Wave Bench
+      </h1>
+      <p>Drag emitters to move. Tap to tune. Match the rings.</p>
+    </div>
+    <div class="utility">
+      <button id="sound" aria-label="Sound" aria-pressed="false" aria-keyshortcuts="M" title="Sound (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+        <span>Sound off</span>
+      </button>
+      <button id="enter">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12q3 0 3.5 3l.5 7q0 4-4 4h-1c-2.5 0-3-3-5-3s-2.5 3-5 3H6q-4 0-4-4l.5-7Q3 5 6 5z"/><path d="M7 11h2m6 0h2"/></svg>
+        Enter XR
+      </button>
+    </div>
+    <output id="message" role="status"></output>
+  </header>
+  <div id="status" role="status" aria-live="polite">
+    <strong id="score"></strong><span id="hint"></span>
+  </div>
+  <main aria-label="Workbench controls">
+    <div class="presets">
+      <button id="prev" aria-label="Previous preset">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
+      <button id="preset" aria-expanded="false" aria-controls="choices" title="Select preset (1 to 6)">
+        <small id="number">Preset 01 / 06</small>
+        <span id="name">Dual Beat</span>
+      </button>
+      <button id="next" aria-label="Next preset">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+      </button>
+      <div id="choices" hidden></div>
+    </div>
+    <div class="dials">
+      <button id="emitter" title="Select next emitter" aria-label="Select next emitter">
+        <small>Emitter</small><span>A</span>
+      </button>
+      <button id="ratio" title="Cycle frequency">
+        <small>Frequency</small><span>1×</span>
+      </button>
+      <button id="phase" title="Cycle phase">
+        <small>Phase</small><span>0°</span>
+      </button>
+      <button id="baffles" aria-pressed="false">
+        <small>Baffles</small><span class="switch"></span>
+      </button>
+    </div>
+    <div class="transport">
+      <button id="pause" aria-label="Pause" aria-keyshortcuts="Space" title="Pause or play (Space)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5v14m8-14v14"/><path class="on" d="m6 4 13 8-13 8z"/></svg>
+        <span>Pause</span>
+      </button>
+      <button id="reset" aria-keyshortcuts="R" title="Reset preset and view (R)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1.1 7M4 4v6h6"/></svg>
+        Reset
+      </button>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
