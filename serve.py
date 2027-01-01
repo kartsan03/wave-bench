@@ -8,7 +8,7 @@ from pathlib import Path
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       '.js': 'text/javascript', '.mjs': 'text/javascript',
-                      '.css': 'text/css'}
+                      '.css': 'text/css', '.webmanifest': 'application/manifest+json'}
 
 
 if __name__ == '__main__':

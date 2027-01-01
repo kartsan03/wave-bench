@@ -2,5 +2,6 @@
   "name": "wave-bench",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/waveEngine.test.mjs" }
+  "scripts": { "test": "node --test" },
+  "dependencies": { "@webspatial/core-sdk": "2.0.0" }
 }

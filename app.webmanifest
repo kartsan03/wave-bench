@@ -1,0 +1,19 @@
+{
+  "name": "WAVE BENCH",
+  "short_name": "Wave Bench",
+  "description": "Tune sound sources on a vibrating surface.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#0c1215",
+  "theme_color": "#0c1215",
+  "icons": [
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ],
+  "xr_main_scene": {
+    "type": "window",
+    "default_size": { "width": 1360, "height": 850 },
+    "resizability": { "min_width": 1120, "min_height": 700 }
+  }
+}

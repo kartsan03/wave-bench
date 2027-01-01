@@ -177,6 +177,34 @@ small { font: 500 14px/1.35 "Helvetica Neue", Arial, sans-serif; color: var(--so
   #prev, #next { display: none }
   #choices { min-width: 220px }
 }
+/* WebSpatial panels. The bridge reads the --xr values from hidden stand-ins and
+   shows the live controls in windows of their own (.is-panel). */
+.is-spatial main, .is-spatial #status {
+  --xr-background-material: translucent;
+  background: #0a1215b3; border-radius: 26px; margin-inline: auto;
+}
+.is-spatial main {
+  --xr-back: 56px;
+  flex-direction: row; inset: auto 0 28px; width: min(1120px, 100% - 48px); height: 112px;
+  padding: 0 28px; transform: rotateX(14deg);
+}
+.is-spatial #status {
+  --xr-back: 28px;
+  display: grid; place-content: center; gap: 2px;
+  inset: 24px 0 auto; width: 290px; height: 78px; font-size: 21px;
+}
+.is-spatial #status span { font-size: 14px; color: var(--soft) }
+.is-spatial .presets { position: static }
+.is-spatial #choices:not([hidden]) {
+  inset: 0; width: auto; z-index: 1; display: grid; align-content: center;
+  grid-template-columns: repeat(3, 1fr); gap: 4px 10px; padding: 0 20px; border-radius: inherit;
+}
+.is-panel { background: none }
+.is-panel body > * {
+  position: relative !important; inset: auto !important; transform: none !important;
+  width: 100vw !important; height: 100vh !important;
+}
+@media (max-width: 1199px) { .is-spatial p { display: none } }
 @media (prefers-reduced-motion: reduce) {
   button, .switch::after { transition: none }
 }

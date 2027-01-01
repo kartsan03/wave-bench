@@ -1,6 +1,7 @@
 import * as T from 'three';
+import { getRuntime } from '@webspatial/core-sdk';
 
-export function xrRig(renderer, bench, input, onMode, message) {
+export function xrRig(renderer, bench, input, onMode, message, panels) {
   const xr = renderer.xr;
   xr.enabled = true;
   xr.setReferenceSpaceType('local');
@@ -66,6 +67,7 @@ export function xrRig(renderer, bench, input, onMode, message) {
     bench.world.rotation.set(0, 0, 0);
     bench.world.scale.setScalar(1);
     bench.room.visible = true;
+    panels?.suspend(false);
     onMode(null);
   });
 
@@ -83,6 +85,7 @@ export function xrRig(renderer, bench, input, onMode, message) {
             active = session;
             placing = true;
             bench.room.visible = mode !== 'immersive-ar';
+            panels?.suspend(true);
             onMode(mode);
             return;
           } catch (error) {
@@ -91,7 +94,8 @@ export function xrRig(renderer, bench, input, onMode, message) {
           }
         }
       }
-      message(window.isSecureContext ? 'XR unavailable. Desktop controls are active.' : 'XR needs HTTPS or localhost.');
+      const host = getRuntime().type ? 'Spatial window' : 'Desktop';
+      message(window.isSecureContext ? `XR unavailable. ${host} controls are active.` : 'XR needs HTTPS or localhost.');
     } finally {
       entering = false;
     }

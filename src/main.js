@@ -1,11 +1,15 @@
 import * as T from 'three';
+import { Spatial } from '@webspatial/core-sdk';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { PRESETS, createState, cycle, evaluate, move, reset } from './core/waveEngine.js';
 import { workbenchScene } from './scene/workbenchScene.js';
 import { harmonicAudio } from './audio/harmonicAudio.js';
 import { xrRig } from './xr/xrRig.js';
+import { webSpatialBridge } from './xr/webSpatialBridge.js';
 
-const el = id => document.getElementById(id);
+// Hold the live nodes. Spatial panels move some of them to another document.
+const nodes = Object.fromEntries(Array.from(document.querySelectorAll('[id]'), node => [node.id, node]));
+const el = id => nodes[id];
 const canvas = el('lab');
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setClearColor(0x000000, 0);
@@ -34,6 +38,7 @@ function message(text) {
 }
 
 // Fit both the near apron and the raised rear dial between live toolbars.
+// Queries here find the stand-ins when the toolbars float as spatial panels.
 function fit() {
   if (ui.xr || renderer.xr.isPresenting) return;
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -55,8 +60,10 @@ function fit() {
     extend(3.43 * sign, 0, -2.29);
     extend(1.95 * sign, 1.59, -2.52);
   }
-  const top = portrait ? el('status').getBoundingClientRect().bottom + 8 : h * 0.111;
-  const bottom = document.querySelector('main').getBoundingClientRect().top + (portrait ? -9 : h * 0.01);
+  const plaque = document.querySelector('#status').getBoundingClientRect();
+  const framed = plaque.height > 1;
+  const top = framed ? plaque.bottom + 8 : h * 0.111;
+  const bottom = document.querySelector('main').getBoundingClientRect().top + (framed ? -9 : h * 0.01);
   const a = bounds.getSize(new T.Vector2()), center = bounds.getCenter(new T.Vector2());
   camera.zoom = 2 * Math.min((portrait ? 0.902 : 0.818) / a.x, (bottom - top) / (h * a.y));
   const dx = camera.zoom * center.x * w / 2;
@@ -181,6 +188,7 @@ const input = {
   cancel(owner) { grabs.delete(owner); }
 };
 
+const panels = webSpatialBridge(new Spatial(), { onPanel: listen, onChange: fit });
 const rig = xrRig(renderer, bench, input, mode => {
   ui.xr = mode;
   grabs.clear();
@@ -188,7 +196,7 @@ const rig = xrRig(renderer, bench, input, mode => {
   if (mode) camera.clearViewOffset();
   else fit();
   refresh();
-}, message);
+}, message, panels);
 
 const pointer = new T.Raycaster();
 function rayFor(event) {
@@ -234,21 +242,26 @@ PRESETS.forEach(({name}, i) => {
   });
   el('choices').append(button);
 });
-document.addEventListener('pointerdown', e => {
-  if (!e.target.closest('.presets')) menu(false);
-});
-window.addEventListener('keydown', e => {
-  if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-  if (e.code === 'Escape') return menu(false);
-  if (/^[1-6]$/.test(e.key)) return loadPreset(Number(e.key) - 1);
-  if (e.code === 'Space' && e.target.matches('button:focus-visible')) return;
-  const key = {KeyR: 'reset', KeyM: 'sound', Space: 'pause'}[e.code];
-  if (key) { e.preventDefault(); action(key); }
-});
+// The page and every spatial panel are separate windows with the same shortcuts.
+function listen(view) {
+  view.document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.presets')) menu(false);
+  });
+  view.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.code === 'Escape') return menu(false);
+    if (/^[1-6]$/.test(e.key)) return loadPreset(Number(e.key) - 1);
+    if (e.code === 'Space' && e.target.matches('button:focus-visible')) return;
+    const key = {KeyR: 'reset', KeyM: 'sound', Space: 'pause'}[e.code];
+    if (key) { e.preventDefault(); action(key); }
+  });
+}
+listen(window);
 window.addEventListener('resize', fit);
 reduced.addEventListener('change', () => { ui.paused = reduced.matches; refresh(); });
 change();
 fit();
+panels.start();
 renderer.setAnimationLoop((ms, frame) => {
   if (last && !ui.paused) time += Math.max(0, Math.min(0.1, (ms - last) / 1000));
   last = ms;
@@ -261,7 +274,7 @@ renderer.setAnimationLoop((ms, frame) => {
 
 // Read-only snapshots. Verification drives the same buttons and rays as a player.
 window.__waveBench = {
-  snapshot: () => structuredClone({state, result, ui, time, frameNumber}),
+  snapshot: () => structuredClone({state, result, ui, time, frameNumber, spatial: panels.snapshot()}),
   project(x, y, z) {
     const p = bench.world.localToWorld(new T.Vector3(x, y, z)).project(camera);
     return { x: (1 + p.x) * canvas.clientWidth / 2, y: (1 - p.y) * canvas.clientHeight / 2 };

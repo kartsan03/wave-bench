@@ -6,9 +6,15 @@
   <meta name="theme-color" content="#0c1215">
   <title>WAVE BENCH</title>
   <link rel="icon" href="data:,">
+  <link rel="manifest" href="./app.webmanifest">
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">
-    {"imports": {"three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/"}}
+    {"imports": {
+      "three": "./vendor/three/three.module.min.js",
+      "three/addons/": "./vendor/three/",
+      "@webspatial/core-sdk": "./vendor/webspatial/core-sdk.js",
+      "@webspatial/core-sdk/install-polyfills": "./vendor/webspatial/install-polyfills.js"
+    }}
   </script>
 </head>
 <body>
@@ -35,10 +41,10 @@
     </div>
     <output id="message" role="status"></output>
   </header>
-  <div id="status" role="status" aria-live="polite">
+  <div id="status" role="status" aria-live="polite" enable-xr>
     <strong id="score"></strong><span id="hint"></span>
   </div>
-  <main aria-label="Workbench controls">
+  <main aria-label="Workbench controls" enable-xr>
     <div class="presets">
       <button id="prev" aria-label="Previous preset">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
