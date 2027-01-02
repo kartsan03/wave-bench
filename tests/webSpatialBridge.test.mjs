@@ -76,7 +76,7 @@ const { webSpatialBridge } = await import('../src/xr/webSpatialBridge.js');
 
 function boot(userAgent, { refuse, hold } = {}) {
   const page = new Page(), target = new EventTarget();
-  const shell = { calls: [], windows: [], replies: [] };
+  const shell = { calls: [], windows: [], replies: [], refuse };
   const named = name => shell.calls.filter(call => call.name === name);
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true });
   Object.assign(globalThis, {
@@ -86,7 +86,7 @@ function boot(userAgent, { refuse, hold } = {}) {
     webspatialBridge: {
       postMessage(request, name, body) {
         shell.calls.push({ name, ...JSON.parse(body || '{}') });
-        return JSON.stringify(name === refuse
+        return JSON.stringify(name === shell.refuse
           ? { success: false, data: { code: 'E', message: 'refused' } } : { success: true, data: {} });
       }
     }
@@ -197,6 +197,38 @@ test('Stopping during startup releases panels that arrive late', async () => {
   assert.deepEqual(page.body.children, [plaque, deck]);
   assert.equal(named('Destroy').length, 2);
   assert.equal(bridge.snapshot().mode, 'flat');
+});
+
+test('If the shell refuses to show panels after XR, the page gets its controls back', async () => {
+  const { bridge, shell, page, plaque, deck, named } = run(PICO);
+  assert.equal(await bridge.start(), true);
+  bridge.suspend(true);
+  await new Promise(setImmediate);
+  assert.equal(bridge.snapshot().mode, 'suspended');
+
+  shell.refuse = 'UpdateSpatialized2DElementProperties';
+  bridge.suspend(false);
+  await new Promise(setImmediate);
+
+  assert.equal(bridge.snapshot().mode, 'flat');
+  assert.equal(page.body.children[0], plaque);
+  assert.equal(page.body.children[1], deck);
+  assert.deepEqual(named('Destroy').map(call => call.id), ['panel-1', 'panel-2']);
+});
+
+test('A failed visibility update from an old session leaves new panels alone', async () => {
+  const { bridge, shell, named } = run(PICO);
+  assert.equal(await bridge.start(), true);
+  shell.refuse = 'UpdateSpatialized2DElementProperties';
+  bridge.suspend(true);
+  bridge.stop();
+  shell.refuse = undefined;
+  bridge.suspend(false);
+
+  assert.equal(await bridge.start(), true);
+  await new Promise(setImmediate);
+  assert.equal(bridge.snapshot().mode, 'webspatial');
+  assert.equal(named('Destroy').length, 2);
 });
 
 test('An immersive session hides the panels and brings them back on exit', async () => {

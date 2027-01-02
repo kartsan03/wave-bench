@@ -123,19 +123,24 @@ export function webSpatialBridge(spatial, { onPanel, onChange }) {
     setMode('flat');
   }
 
+  // A late failure must never tear down a newer set of panels.
+  function recoverOnFailure(update) {
+    const ticket = run;
+    update.catch(() => { if (ticket === run) stop(); });
+  }
+
   // An immersive session owns the view, so the floating panels step aside.
   function suspend(value) {
     hidden = value;
-    for (const { surface } of panels.values()) {
-      surface.updateProperties({ visible: !value }).catch(() => {});
-    }
+    if (!panels.size) return;
+    const updates = Array.from(panels.values(), ({ surface }) => surface.updateProperties({ visible: !value }));
+    recoverOnFailure(settled(updates));
     if (mode === 'webspatial' || mode === 'suspended') setMode(value ? 'suspended' : 'webspatial');
   }
 
   function refit() {
     if (mode !== 'webspatial' && mode !== 'suspended') return;
-    const ticket = run;
-    layout().catch(() => { if (ticket === run) stop(); });
+    recoverOnFailure(layout());
   }
   window.addEventListener('resize', refit);
   document.addEventListener('visibilitychange', refit);
